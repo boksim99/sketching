@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Wooden Toy Design Worksheet</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font 'Inter' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Apply the Inter font family */
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden; /* Prevent scrolling on the body */
+        }
+        /* Style for the canvas */
+        #sketchPad {
+            border: 2px solid #e5e7eb; /* gray-200 */
+            border-radius: 0.5rem; /* rounded-lg */
+            background-color: #ffffff;
+            touch-action: none; /* Prevent scrolling on canvas */
+        }
+        /* Simple spinner animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3B82F6; /* blue-500 */
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 antialiased flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md w-full">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <h1 class="text-3xl font-bold text-gray-800">Wooden Toy Design Worksheet</h1>
+            <p class="text-gray-600">Use the AI to get ideas, then sketch your own design!</p>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Split Screen) -->
+    <main class="flex-1 grid md:grid-cols-2 gap-6 p-4 sm:p-6 max-w-6xl mx-auto w-full h-full overflow-hidden">
+
+        <!-- Left Column: AI Generator -->
+        <section class="bg-white p-6 rounded-lg shadow-md flex flex-col overflow-hidden">
+            <h2 class="text-2xl font-bold text-blue-700 mb-2">1. AI Idea Generator</h2>
+            <p class="text-sm text-gray-600 mb-4">Type a description below (like "a wooden duck on wheels") and press "Generate" to get a visual idea.</p>
+            <div class="flex flex-col space-y-4">
+                <label for="prompt-input" class="font-medium text-gray-700">Enter a description of your toy:</label>
+                <textarea id="prompt-input" rows="3" class="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" placeholder="e.g., 'a wooden toy rocket', 'a pull-along alligator', 'a set of stacking rings'"></textarea>
+                <button id="generate-btn" class="w-full bg-blue-600 text-white font-medium py-3 px-6 rounded-md hover:bg-blue-700 transition shadow-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="mr-2" viewBox="0 0 16 16">
+                        <path d="M9.828 3l-3.202 3.202 1.202 1.202L11.025 4.23C11.38.82 13.582 0 15.5 0c.938 0 1.78.347 2.357.924.577.577.924 1.42.924 2.357 0 1.918-.82 4.12-4.23 4.475L13.798 8.98l-1.202 1.202L9.394 6.98l-3.202 3.202-1.202-1.202L8.19 5.78 4.23 2.525C.82 2.17 0 .96 0 .025.025.025.372 0 .95 0c.938 0 1.78.347 2.357.924.577.577.924 1.42.924 2.357 0 1.918-.82 4.12-4.23 4.475L3 8.19l1.202 1.202L7.404 6.19l3.202 3.202 1.202-1.202L8.606 5.02z"/>
+                    </svg>
+                    Generate Idea
+                </button>
+            </div>
+            
+            <!-- AI Output Area -->
+            <div class="mt-4 flex-1 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-center overflow-hidden">
+                <!-- Loading Spinner -->
+                <div id="loading-spinner" class="spinner hidden"></div>
+                <!-- Image Output -->
+                <img id="ai-image" src="https://placehold.co/500x500/f3f4f6/cbd5e1?text=Your+AI-Generated+Design+Will+Appear+Here&font=inter" alt="AI generated toy design" class="object-contain max-w-full max-h-full rounded-lg">
+                <!-- Error Message -->
+                <p id="error-message" class="text-red-500 p-4 hidden"></p>
+            </div>
+        </section>
+
+        <!-- Right Column: Sketch Pad -->
+        <section class="bg-white p-6 rounded-lg shadow-md flex flex-col overflow-hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">2. My Sketch Pad</h2>
+            <p class="text-sm text-gray-600 mb-4">Use the tools to draw your own design, inspired by the AI or your own imagination!</p>
+            <!-- Toolbar -->
+            <div class="flex flex-wrap items-center gap-4 mb-4">
+                <div>
+                    <label for="color-picker" class="text-sm font-medium text-gray-700">Color:</label>
+                    <input type="color" id="color-picker" value="#000000" class="w-10 h-10 p-0 border-0 rounded-md cursor-pointer">
+                </div>
+                <div>
+                    <label for="brush-size" class="text-sm font-medium text-gray-700">Size: <span id="brush-size-label">5</span>px</label>
+                    <input type="range" id="brush-size" min="1" max="50" value="5" class="w-full">
+                </div>
+                <button id="clear-btn" class="ml-auto bg-gray-500 text-white font-medium py-2 px-4 rounded-md hover:bg-gray-600 transition shadow">
+                    Clear Sketch
+                </button>
+            </div>
+            
+            <!-- Canvas -->
+            <div class="flex-1 w-full h-64 md:h-full relative border rounded-lg overflow-hidden">
+                <canvas id="sketchPad" class="absolute top-0 left-0 w-full h-full"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- AI Generation Logic ---
+            const generateBtn = document.getElementById('generate-btn');
+            const promptInput = document.getElementById('prompt-input');
+            const aiImage = document.getElementById('ai-image');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const errorMessage = document.getElementById('error-message');
+
+            generateBtn.addEventListener('click', () => {
+                const userPrompt = promptInput.value;
+                if (!userPrompt) {
+                    showError("Please enter a description for your toy.");
+                    return;
+                }
+
+                // Enhance the prompt for a "sketch" style
+                const finalPrompt = `A simple black and white line art sketch of a wooden toy: ${userPrompt}`;
+                
+                showLoading(true);
+                generateImageWithRetry(finalPrompt);
+            });
+
+            function showLoading(isLoading) {
+                if (isLoading) {
+                    loadingSpinner.classList.remove('hidden');
+                    aiImage.classList.add('hidden');
+                    errorMessage.classList.add('hidden');
+                } else {
+                    loadingSpinner.classList.add('hidden');
+                }
+            }
+
+            function showError(message) {
+                showLoading(false);
+                errorMessage.textContent = `Error: ${message}`;
+                errorMessage.classList.remove('hidden');
+                aiImage.classList.add('hidden');
+            }
+
+            function showImage(base64Data) {
+                showLoading(false);
+                aiImage.src = `data:image/png;base64,${base64Data}`;
+                aiImage.classList.remove('hidden');
+                errorMessage.classList.add('hidden');
+            }
+            
+            /**
+             * Generates an image using the Imagen 4.0 API with exponential backoff.
+             */
+            async function generateImageWithRetry(prompt, retries = 3, delay = 1000) {
+                const payload = { 
+                    instances: { prompt: prompt }, 
+                    parameters: { "sampleCount": 1 } 
+                };
+                const apiKey = ""; // API key is handled by the environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429 && retries > 0) { // Throttling
+                            await new Promise(res => setTimeout(res, delay));
+                            return generateImageWithRetry(prompt, retries - 1, delay * 2);
+                        }
+                        const errorText = await response.text(); // Try to get more error info
+                        throw new Error(`API error: ${response.statusText} (Status ${response.status}). Details: ${errorText}`);
+                    }
+
+                    const result = await response.json();
+
+                    if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                        showImage(result.predictions[0].bytesBase64Encoded);
+                    } else {
+                        throw new Error("Invalid response structure from API. No image data found.");
+                    }
+
+                } catch (error) {
+                    console.error('Image generation failed:', error);
+                    showError(error.message || "Could not generate image.");
+                }
+            }
+
+
+            // --- Canvas Sketch Pad Logic ---
+            const canvas = document.getElementById('sketchPad');
+            const ctx = canvas.getContext('2d');
+            const colorPicker = document.getElementById('color-picker');
+            const brushSizeSlider = document.getElementById('brush-size');
+            const brushSizeLabel = document.getElementById('brush-size-label');
+            const clearBtn = document.getElementById('clear-btn');
+            
+            let isDrawing = false;
+            let brushSize = 5;
+            let brushColor = '#000000';
+            let lastX = 0;
+            let lastY = 0;
+
+            // Resize canvas to fill its container
+            function resizeCanvas() {
+                const parent = canvas.parentElement;
+                canvas.width = parent.clientWidth;
+                canvas.height = parent.clientHeight;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas(); // Initial resize
+
+            function getMousePos(e) {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+            }
+            
+            function getTouchPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: e.touches[0].clientX - rect.left,
+                    y: e.touches[0].clientY - rect.top
+                };
+            }
+
+            function startDrawing(e) {
+                isDrawing = true;
+                let pos;
+                if (e.touches) {
+                    pos = getTouchPos(e);
+                } else {
+                    pos = getMousePos(e);
+                }
+                [lastX, lastY] = [pos.x, pos.y];
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                e.preventDefault(); // Prevent scrolling while drawing
+
+                let pos;
+                if (e.touches) {
+                    pos = getTouchPos(e);
+                } else {
+                    pos = getMousePos(e);
+                }
+
+                ctx.beginPath();
+                ctx.strokeStyle = brushColor;
+                ctx.lineWidth = brushSize;
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                
+                [lastX, lastY] = [pos.x, pos.y];
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+                ctx.beginPath(); // Reset the path
+            }
+            
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events
+            canvas.addEventListener('touchstart', startDrawing);
+            canvas.addEventListener('touchmove', draw);
+            canvas.addEventListener('touchend', stopDrawing);
+            canvas.addEventListener('touchcancel', stopDrawing);
+
+            // Toolbar controls
+            colorPicker.addEventListener('input', (e) => {
+                brushColor = e.target.value;
+            });
+
+            brushSizeSlider.addEventListener('input', (e) => {
+                brushSize = e.target.value;
+                brushSizeLabel.textContent = brushSize;
+            });
+
+            clearBtn.addEventListener('click', () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            });
+        });
+    </script>
+</body>
+</html>
